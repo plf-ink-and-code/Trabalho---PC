@@ -5,17 +5,17 @@
 #error "defina LORA_PASSWORD com 1 a 9 digitos, diferente de zero (make ... PASS=12345678)"
 #endif
 #ifndef ROLE_MASTER
-#error "ROLE_MASTER nao definido: compile com -e master ou -e slave"
+#error "ROLE_MASTER nao definido: compile com -e master ou -e worker"
 #endif
 
 static const uint32_t PASSWORD = LORA_PASSWORD;
 #if ROLE_MASTER
 static const uint16_t WANT_ID = 0;
 #else
-#ifndef SLAVE_ID
-#define SLAVE_ID 1
+#ifndef WORKER_ID
+#define WORKER_ID 1
 #endif
-static const uint16_t WANT_ID = SLAVE_ID;
+static const uint16_t WANT_ID = WORKER_ID;
 #endif
 
 static const int RADIO_RX = 27;
@@ -144,7 +144,7 @@ static void showAll() {
 }
 
 static void configure() {
-  Serial.printf("=== configurando como %s (ID %u) ===\n", ROLE_MASTER ? "MASTER" : "SLAVE", WANT_ID);
+  Serial.printf("=== configurando como %s (ID %u) ===\n", ROLE_MASTER ? "MASTER" : "WORKER", WANT_ID);
   Info i;
   if (!step("leitura local (0xE2)", findRadio(i))) return;
   printInfo(i);

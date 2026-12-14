@@ -15,7 +15,7 @@ static const unsigned long WORKER_TIMEOUT_MS = 10000;
 static const int CMD_RX = 34;
 static const int CMD_TX = 25;
 static const unsigned long CMD_BAUD = 9600;
-static const uint16_t SLAVE_ID = 1;
+static const uint16_t WORKER_ID = 1;
 static const unsigned long RSSI_PERIOD_MS = 5000;
 static const unsigned long RSSI_AFTER_RX_MS = 100;
 static const unsigned long RSSI_TIMEOUT_MS = 2000;
@@ -132,7 +132,7 @@ void publishInt(const char *topic, long v) {
 void pollRssi() {
   if (rssiState == RSSI_SCHEDULED && (long)(millis() - rssiAt) >= 0) {
     uint8_t req[16];
-    size_t n = lm::buildRssiReq(req, SLAVE_ID);
+    size_t n = lm::buildRssiReq(req, WORKER_ID);
     while (Serial1.available()) Serial1.read();
     rssiScan.reset();
     Serial1.write(req, n);
@@ -148,7 +148,7 @@ void pollRssi() {
 
   lm::Rssi r;
   while (Serial1.available()) {
-    if (!rssiScan.push((uint8_t)Serial1.read(), SLAVE_ID, r)) continue;
+    if (!rssiScan.push((uint8_t)Serial1.read(), WORKER_ID, r)) continue;
     rssiState = RSSI_IDLE;
     Serial.printf("[lora] RSSI ret=%d dBm fwd=%d dBm | SNR ret=%d dB fwd=%d dB | gw=%u\n",
                   r.rssiRet, r.rssiFwd, r.snrRet, r.snrFwd, r.gw);

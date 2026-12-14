@@ -9,7 +9,7 @@ Código do trabalho de comunicação LoRaMESH (rádios Radioenge) com ESP32, ESP
 | `esp32-mqtt` | Gateway: lê o worker pela UART, consulta RSSI/SNR do rádio e publica no MQTT |
 | `esp8266-worker` | Worker com sensor DHT e ultrassônico, envia por UART |
 | `arduino-worker` | Worker equivalente em Arduino Uno |
-| `esp32-config` | Grava a configuração (ID, senha, SF, BW, CR) nos rádios master/slave |
+| `esp32-config` | Grava a configuração (ID, senha, SF, BW, CR) nos rádios master/worker |
 | `arduino-config` | Mesma configuração de rádio, usando Arduino Uno |
 | `esp32-bridge` | Ponte serial USB <-> UART do rádio |
 | `mqtt-nodered` | Mosquitto, Node-RED e logger em SQLite (docker compose) |
@@ -41,7 +41,7 @@ No `esp32-config`:
 
 ```
 make master PASS=12345678
-make slave  PASS=12345678
+make worker  PASS=12345678
 ```
 
 `PASS` é a senha do rádio (1 a 9 dígitos). Dá para passar `EXTRA="-DLORA_SF=7 -DLORA_BW=2"` para mudar os parâmetros LoRa.
