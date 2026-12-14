@@ -1,0 +1,10 @@
+.pio/
+**/src/secrets.h
+mqtt-nodered/mosquitto/config/passwd
+mqtt-nodered/logger/.env
+mqtt-nodered/logger/data/
+__pycache__/
+.pytest_cache/
+.coverage
+*.tgz
+flows_cred.json

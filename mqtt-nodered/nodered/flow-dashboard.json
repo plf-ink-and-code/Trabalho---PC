@@ -1,0 +1,998 @@
+[
+  {
+    "id": "tab_iot",
+    "type": "tab",
+    "label": "IoT Worker",
+    "disabled": false,
+    "info": "Dashboard dos sensores do ESP8266 (via gateway ESP32). Requer @flowfuse/node-red-dashboard."
+  },
+  {
+    "id": "mqtt_broker",
+    "type": "mqtt-broker",
+    "name": "mosquitto",
+    "broker": "mosquitto",
+    "port": "1883",
+    "clientid": "nodered",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "closeTopic": "",
+    "willTopic": "",
+    "credentials": {
+      "user": "esp32",
+      "password": "esp32pass"
+    }
+  },
+  {
+    "id": "ui_base",
+    "type": "ui-base",
+    "name": "Dashboard IoT",
+    "path": "/dashboard",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "showPageTitle": true,
+    "navigationStyle": "default",
+    "titleBarStyle": "default"
+  },
+  {
+    "id": "ui_theme",
+    "type": "ui-theme",
+    "name": "Tema padrao",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#0094ce",
+      "bgPage": "#eeeeee",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    },
+    "sizes": {
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "4px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "ui_page",
+    "type": "ui-page",
+    "name": "Sensores",
+    "ui": "ui_base",
+    "path": "/sensores",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "ui_theme",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "ui_group",
+    "type": "ui-group",
+    "name": "Worker ESP8266",
+    "page": "ui_page",
+    "width": "12",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "in_temp",
+    "type": "mqtt in",
+    "z": "tab_iot",
+    "name": "",
+    "topic": "worker/temperatura",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 160,
+    "y": 80,
+    "wires": [
+      [
+        "g_temp",
+        "c_temp"
+      ]
+    ]
+  },
+  {
+    "id": "in_hum",
+    "type": "mqtt in",
+    "z": "tab_iot",
+    "name": "",
+    "topic": "worker/umidade",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 160,
+    "wires": [
+      [
+        "g_hum",
+        "c_hum"
+      ]
+    ]
+  },
+  {
+    "id": "in_dist",
+    "type": "mqtt in",
+    "z": "tab_iot",
+    "name": "",
+    "topic": "worker/distancia_cm",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 240,
+    "wires": [
+      [
+        "g_dist"
+      ]
+    ]
+  },
+  {
+    "id": "in_status",
+    "type": "mqtt in",
+    "z": "tab_iot",
+    "name": "",
+    "topic": "worker/status",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 320,
+    "wires": [
+      [
+        "t_status"
+      ]
+    ]
+  },
+  {
+    "id": "g_temp",
+    "type": "ui-gauge",
+    "z": "tab_iot",
+    "name": "Temperatura",
+    "group": "ui_group",
+    "order": 1,
+    "width": 3,
+    "height": 4,
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Temperatura",
+    "units": "°C",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#5cd65c"
+      },
+      {
+        "from": "28",
+        "color": "#ffc800"
+      },
+      {
+        "from": "35",
+        "color": "#ea5353"
+      }
+    ],
+    "min": 0,
+    "max": 50,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 420,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "c_temp",
+    "type": "ui-chart",
+    "z": "tab_iot",
+    "group": "ui_group",
+    "name": "Grafico temperatura",
+    "label": "Temperatura (°C)",
+    "order": 2,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "msg",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "yAxisLabel": "°C",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "",
+    "ymax": "",
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 3,
+    "showLegend": false,
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "",
+    "colors": [
+      "#0094ce",
+      "#ff7f0e",
+      "#2ca02c"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 4,
+    "className": "",
+    "interpolation": "linear",
+    "x": 440,
+    "y": 100,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "g_hum",
+    "type": "ui-gauge",
+    "z": "tab_iot",
+    "name": "Umidade",
+    "group": "ui_group",
+    "order": 3,
+    "width": 3,
+    "height": 4,
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Umidade",
+    "units": "%",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#ea5353"
+      },
+      {
+        "from": "30",
+        "color": "#5cd65c"
+      },
+      {
+        "from": "70",
+        "color": "#ffc800"
+      }
+    ],
+    "min": 0,
+    "max": 100,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 410,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "c_hum",
+    "type": "ui-chart",
+    "z": "tab_iot",
+    "group": "ui_group",
+    "name": "Grafico umidade",
+    "label": "Umidade (%)",
+    "order": 4,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "msg",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "yAxisLabel": "%",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "0",
+    "ymax": "100",
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 3,
+    "showLegend": false,
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "",
+    "colors": [
+      "#2ca02c",
+      "#ff7f0e",
+      "#0094ce"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 4,
+    "className": "",
+    "interpolation": "linear",
+    "x": 430,
+    "y": 180,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "g_dist",
+    "type": "ui-gauge",
+    "z": "tab_iot",
+    "name": "Distancia",
+    "group": "ui_group",
+    "order": 5,
+    "width": 3,
+    "height": 4,
+    "gtype": "gauge-half",
+    "gstyle": "rounded",
+    "title": "Distancia (HC-SR04)",
+    "units": "cm",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#ea5353"
+      },
+      {
+        "from": "20",
+        "color": "#ffc800"
+      },
+      {
+        "from": "50",
+        "color": "#5cd65c"
+      }
+    ],
+    "min": 0,
+    "max": 400,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 420,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "t_status",
+    "type": "ui-text",
+    "z": "tab_iot",
+    "group": "ui_group",
+    "order": 6,
+    "width": 3,
+    "height": 1,
+    "name": "Status worker",
+    "label": "Worker",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "className": "",
+    "x": 420,
+    "y": 320,
+    "wires": []
+  },
+  {
+    "id": "sw_led",
+    "type": "ui-switch",
+    "z": "tab_iot",
+    "name": "LED do ESP32",
+    "label": "LED do ESP32",
+    "group": "ui_group",
+    "order": 7,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "decouple": false,
+    "topic": "topic",
+    "topicType": "msg",
+    "style": "",
+    "className": "",
+    "onvalue": "on",
+    "onvalueType": "str",
+    "onicon": "",
+    "oncolor": "",
+    "offvalue": "off",
+    "offvalueType": "str",
+    "officon": "",
+    "offcolor": "",
+    "x": 160,
+    "y": 420,
+    "wires": [
+      [
+        "out_led"
+      ]
+    ]
+  },
+  {
+    "id": "out_led",
+    "type": "mqtt out",
+    "z": "tab_iot",
+    "name": "",
+    "topic": "esp32/led",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqtt_broker",
+    "x": 420,
+    "y": 420,
+    "wires": []
+  },
+  {
+    "id": "in_debug",
+    "type": "mqtt in",
+    "z": "tab_iot",
+    "name": "debug tudo",
+    "topic": "#",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 160,
+    "y": 500,
+    "wires": [
+      [
+        "dbg"
+      ]
+    ]
+  },
+  {
+    "id": "dbg",
+    "type": "debug",
+    "z": "tab_iot",
+    "name": "msgs MQTT",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 420,
+    "y": 500,
+    "wires": []
+  },
+  {
+    "id": "ui_group_lora",
+    "type": "ui-group",
+    "name": "Link LoRa (RD42C)",
+    "page": "ui_page",
+    "width": "12",
+    "height": "1",
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "in_rssi",
+    "type": "mqtt in",
+    "z": "tab_iot",
+    "name": "",
+    "topic": "lora/rssi",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 160,
+    "y": 420,
+    "wires": [
+      [
+        "g_rssi",
+        "c_rssi",
+        "fn_per"
+      ]
+    ]
+  },
+  {
+    "id": "in_rssi_fwd",
+    "type": "mqtt in",
+    "z": "tab_iot",
+    "name": "",
+    "topic": "lora/rssi_fwd",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 160,
+    "y": 460,
+    "wires": [
+      [
+        "c_rssi"
+      ]
+    ]
+  },
+  {
+    "id": "in_snr",
+    "type": "mqtt in",
+    "z": "tab_iot",
+    "name": "",
+    "topic": "lora/snr",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 160,
+    "y": 520,
+    "wires": [
+      [
+        "g_snr",
+        "c_snr"
+      ]
+    ]
+  },
+  {
+    "id": "in_snr_fwd",
+    "type": "mqtt in",
+    "z": "tab_iot",
+    "name": "",
+    "topic": "lora/snr_fwd",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 160,
+    "y": 560,
+    "wires": [
+      [
+        "c_snr"
+      ]
+    ]
+  },
+  {
+    "id": "g_rssi",
+    "type": "ui-gauge",
+    "z": "tab_iot",
+    "name": "RSSI",
+    "group": "ui_group_lora",
+    "order": 1,
+    "width": 3,
+    "height": 4,
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "RSSI no master (slave→master)",
+    "units": "dBm",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "-130",
+        "color": "#ea5353"
+      },
+      {
+        "from": "-110",
+        "color": "#ffc800"
+      },
+      {
+        "from": "-90",
+        "color": "#5cd65c"
+      }
+    ],
+    "min": -130,
+    "max": -20,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 420,
+    "y": 420,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "c_rssi",
+    "type": "ui-chart",
+    "z": "tab_iot",
+    "group": "ui_group_lora",
+    "name": "Grafico RSSI",
+    "label": "RSSI (dBm): lora/rssi = slave→master, lora/rssi_fwd = master→slave",
+    "order": 2,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "msg",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "yAxisLabel": "dBm",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "-130",
+    "ymax": "-20",
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 3,
+    "showLegend": true,
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "",
+    "colors": [
+      "#0094ce",
+      "#ff7f0e",
+      "#2ca02c"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 4,
+    "className": "",
+    "interpolation": "linear",
+    "x": 440,
+    "y": 460,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "g_snr",
+    "type": "ui-gauge",
+    "z": "tab_iot",
+    "name": "SNR",
+    "group": "ui_group_lora",
+    "order": 3,
+    "width": 3,
+    "height": 4,
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "SNR no master (slave→master)",
+    "units": "dB",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "-20",
+        "color": "#ea5353"
+      },
+      {
+        "from": "-10",
+        "color": "#ffc800"
+      },
+      {
+        "from": "0",
+        "color": "#5cd65c"
+      }
+    ],
+    "min": -20,
+    "max": 15,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 420,
+    "y": 520,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "c_snr",
+    "type": "ui-chart",
+    "z": "tab_iot",
+    "group": "ui_group_lora",
+    "name": "Grafico SNR",
+    "label": "SNR (dB): lora/snr = slave→master, lora/snr_fwd = master→slave",
+    "order": 4,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "msg",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "yAxisLabel": "dB",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "-20",
+    "ymax": "15",
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 3,
+    "showLegend": true,
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "",
+    "colors": [
+      "#0094ce",
+      "#ff7f0e",
+      "#2ca02c"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 4,
+    "className": "",
+    "interpolation": "linear",
+    "x": 440,
+    "y": 560,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "in_falhas",
+    "type": "mqtt in",
+    "z": "tab_iot",
+    "name": "",
+    "topic": "lora/falhas",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 160,
+    "y": 620,
+    "wires": [
+      [
+        "fn_per"
+      ]
+    ]
+  },
+  {
+    "id": "fn_per",
+    "type": "function",
+    "z": "tab_iot",
+    "name": "PER janela 50",
+    "func": "// Cada consulta 0xD5 gera 1 msg: lora/rssi (ok) ou lora/falhas (perda).\nlet w = context.get('w') || [];\nif (msg.topic === 'lora/rssi') w.push(0);\nelse if (msg.topic === 'lora/falhas') w.push(1);\nelse return null;\nwhile (w.length > 50) w.shift();\ncontext.set('w', w);\nconst f = w.reduce((a, b) => a + b, 0);\nconst per = Math.round(1000 * f / w.length) / 10;\nreturn [\n  { payload: per, topic: 'PER (%)' },\n  { payload: (w.length - f) + ' ok / ' + f + ' falhas (ult. ' + w.length + ')' }\n];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 620,
+    "wires": [
+      [
+        "g_per",
+        "c_per"
+      ],
+      [
+        "t_per"
+      ]
+    ]
+  },
+  {
+    "id": "g_per",
+    "type": "ui-gauge",
+    "z": "tab_iot",
+    "name": "PER",
+    "group": "ui_group_lora",
+    "order": 5,
+    "width": 3,
+    "height": 4,
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "PER (perda de pacotes)",
+    "units": "%",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#5cd65c"
+      },
+      {
+        "from": "10",
+        "color": "#ffc800"
+      },
+      {
+        "from": "30",
+        "color": "#ea5353"
+      }
+    ],
+    "min": 0,
+    "max": 100,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 650,
+    "y": 600,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "c_per",
+    "type": "ui-chart",
+    "z": "tab_iot",
+    "group": "ui_group_lora",
+    "name": "Grafico PER",
+    "label": "PER (%) nas ultimas 50 consultas",
+    "order": 6,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "msg",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "yAxisLabel": "%",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "0",
+    "ymax": "100",
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 3,
+    "showLegend": false,
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "",
+    "colors": [
+      "#0094ce",
+      "#ff7f0e",
+      "#2ca02c"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 4,
+    "className": "",
+    "interpolation": "linear",
+    "x": 650,
+    "y": 640,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t_per",
+    "type": "ui-text",
+    "z": "tab_iot",
+    "group": "ui_group_lora",
+    "order": 7,
+    "width": 6,
+    "height": 1,
+    "name": "Contagem PER",
+    "label": "Consultas",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "className": "",
+    "x": 660,
+    "y": 680,
+    "wires": []
+  }
+]
