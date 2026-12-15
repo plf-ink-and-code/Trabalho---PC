@@ -54,7 +54,7 @@ def main():
     ap.add_argument("--start", default="13:50:31", help="HH:MM:SS local (-03:00)")
     ap.add_argument("--end", default="13:59:59")
     ap.add_argument("--day", default="2026-12-04")
-    ap.add_argument("--master", nargs=2, type=float, metavar=("LAT", "LON"))
+    ap.add_argument("--gateway", nargs=2, type=float, metavar=("LAT", "LON"))
     ap.add_argument("--offset-s", type=float, default=0.0, help="ajuste de relogio GPX vs logger")
     ap.add_argument("--gap-s", type=float, default=10.0, help="intervalo sem RSSI considerado falha")
     ap.add_argument("--win-s", type=float, default=60.0, help="janela movel da taxa de perda (s)")
@@ -70,7 +70,7 @@ def main():
     gpx = parse_gpx(a.gpx)
     times = [p[0] + a.offset_s for p in gpx]
     gpx = [(t, p[1], p[2]) for t, p in zip(times, gpx)]
-    m_lat, m_lon = a.master if a.master else (gpx[0][1], gpx[0][2])
+    m_lat, m_lon = a.gateway if a.gateway else (gpx[0][1], gpx[0][2])
 
     rows = []
     for ts, rssi in ser.get("lora/rssi", []):
@@ -241,7 +241,7 @@ def main():
     print(f"PEC maximo: {gp.max():.0f}% | transicao (50% de K) em d0 = {d0:.0f} m")
 
     print(f"amostras RSSI usadas: {len(rows)}")
-    print(f"master: {m_lat:.6f}, {m_lon:.6f}")
+    print(f"gateway: {m_lat:.6f}, {m_lon:.6f}")
     print(f"distancia {d.min():.0f}..{d.max():.0f} m | RSSI {rs.min():.0f}..{rs.max():.0f} dBm")
     print(f"ultima amostra: {last['hora_local']} a {last['dist_m']:.0f} m ({last['rssi_dbm']:.0f} dBm)")
     print(f"posicao no fim da janela: {d_end:.0f} m")

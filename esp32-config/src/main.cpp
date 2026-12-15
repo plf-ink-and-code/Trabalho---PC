@@ -4,18 +4,18 @@
 #if (LORA_PASSWORD + 0) == 0
 #error "defina LORA_PASSWORD com 1 a 9 digitos, diferente de zero (make ... PASS=12345678)"
 #endif
-#ifndef ROLE_MASTER
-#error "ROLE_MASTER nao definido: compile com -e master ou -e worker"
+#ifndef ROLE_GATEWAY
+#error "ROLE_GATEWAY nao definido: compile com -e gateway ou -e end_device"
 #endif
 
 static const uint32_t PASSWORD = LORA_PASSWORD;
-#if ROLE_MASTER
+#if ROLE_GATEWAY
 static const uint16_t WANT_ID = 0;
 #else
-#ifndef WORKER_ID
-#define WORKER_ID 1
+#ifndef END_DEVICE_ID
+#define END_DEVICE_ID 1
 #endif
-static const uint16_t WANT_ID = WORKER_ID;
+static const uint16_t WANT_ID = END_DEVICE_ID;
 #endif
 
 static const int RADIO_RX = 27;
@@ -144,7 +144,7 @@ static void showAll() {
 }
 
 static void configure() {
-  Serial.printf("=== configurando como %s (ID %u) ===\n", ROLE_MASTER ? "MASTER" : "WORKER", WANT_ID);
+  Serial.printf("=== configurando como %s (ID %u) ===\n", ROLE_GATEWAY ? "GATEWAY" : "END DEVICE", WANT_ID);
   Info i;
   if (!step("leitura local (0xE2)", findRadio(i))) return;
   printInfo(i);
@@ -167,7 +167,7 @@ static void configure() {
   uint8_t pw[5] = {0x04, (uint8_t)PASSWORD, (uint8_t)(PASSWORD >> 8), (uint8_t)(PASSWORD >> 16), (uint8_t)(PASSWORD >> 24)};
   step("senha (0xCD)", xfer(0xCD, pw, 5, r, rn) && rn >= 7 && r[2] == 0xCD);
 
-#if !ROLE_MASTER
+#if !ROLE_GATEWAY
   {
     uint8_t p[3] = {0x00, CLASS_C, 0x00};
     xfer(0xC1, p, 3, r, rn);

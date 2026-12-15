@@ -5,12 +5,12 @@
 #define USE_HCSR04 1
 
 #if USE_HCSR04
-static const uint8_t PIN_TRIG = 5;
-static const uint8_t PIN_ECHO = 6;
+static const uint8_t PIN_TRIG = D1;
+static const uint8_t PIN_ECHO = D2;
 #endif
-static const uint8_t PIN_DHT = 4;
-static const uint8_t PIN_LINK_RX = 8;
-static const uint8_t PIN_LINK_TX = 9;
+static const uint8_t PIN_DHT = D5;
+static const uint8_t PIN_LINK_RX = D6;
+static const uint8_t PIN_LINK_TX = D7;
 
 static const unsigned long LINK_BAUD = 9600;
 static const unsigned long PERIOD_MS = 2000;
@@ -37,12 +37,10 @@ float readDistanceCm(float tempC) {
 }
 #endif
 
-void appendField(char *line, size_t cap, bool &first, const char *key, float value, int decimals) {
+void appendField(String &line, bool &first, const char *key, float value, int decimals) {
   if (isnan(value)) return;
-  char num[12];
-  dtostrf(value, 1, decimals, num);
-  size_t len = strlen(line);
-  snprintf(line + len, cap - len, "%s\"%s\":%s", first ? "" : ",", key, num);
+  if (!first) line += ",";
+  line += "\"" + String(key) + "\":" + String(value, decimals);
   first = false;
 }
 
@@ -54,7 +52,7 @@ void setup() {
   pinMode(PIN_ECHO, INPUT);
 #endif
   dht.begin();
-  Serial.println(F("\n[worker] iniciado (Uno)"));
+  Serial.println("\n[end-device] iniciado");
 }
 
 void loop() {
@@ -64,16 +62,15 @@ void loop() {
   float t = dht.readTemperature();
   float h = dht.readHumidity();
 
-  char line[48] = "{";
+  String line = "{";
   bool first = true;
 #if USE_HCSR04
-  appendField(line, sizeof(line), first, "d", readDistanceCm(t), 1);
+  appendField(line, first, "d", readDistanceCm(t), 1);
 #endif
-  appendField(line, sizeof(line), first, "t", t, 0);
-  appendField(line, sizeof(line), first, "h", h, 0);
-  strncat(line, "}", sizeof(line) - strlen(line) - 1);
+  appendField(line, first, "t", t, 0);
+  appendField(line, first, "h", h, 0);
+  line += "}";
 
   link.println(line);
-  Serial.print(F("[worker] -> "));
-  Serial.println(line);
+  Serial.println("[end-device] -> " + line);
 }

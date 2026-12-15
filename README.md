@@ -6,10 +6,10 @@ Código do trabalho de comunicação LoRaMESH (rádios Radioenge) com ESP32, ESP
 
 | Pasta | O que é |
 |---|---|
-| `esp32-mqtt` | Gateway: lê o worker pela UART, consulta RSSI/SNR do rádio e publica no MQTT |
-| `esp8266-worker` | Worker com sensor DHT e ultrassônico, envia por UART |
-| `arduino-worker` | Worker equivalente em Arduino Uno |
-| `esp32-config` | Grava a configuração (ID, senha, SF, BW, CR) nos rádios master/worker |
+| `esp32-mqtt` | Gateway: lê o end device pela UART, consulta RSSI/SNR do rádio e publica no MQTT |
+| `esp8266-end-device` | End device com sensor DHT e ultrassônico, envia por UART |
+| `arduino-end-device` | End device equivalente em Arduino Uno |
+| `esp32-config` | Grava a configuração (ID, senha, SF, BW, CR) nos rádios gateway/end device |
 | `arduino-config` | Mesma configuração de rádio, usando Arduino Uno |
 | `esp32-bridge` | Ponte serial USB <-> UART do rádio |
 | `mqtt-nodered` | Mosquitto, Node-RED e logger em SQLite (docker compose) |
@@ -40,8 +40,8 @@ e edite `src/secrets.h` com o Wi-Fi e os dados do broker.
 No `esp32-config`:
 
 ```
-make master PASS=12345678
-make worker  PASS=12345678
+make gateway PASS=12345678
+make end_device  PASS=12345678
 ```
 
 `PASS` é a senha do rádio (1 a 9 dígitos). Dá para passar `EXTRA="-DLORA_SF=7 -DLORA_BW=2"` para mudar os parâmetros LoRa.
@@ -58,7 +58,7 @@ docker compose up -d --build
 
 Use o mesmo usuário e senha em `logger/.env` e no `secrets.h` do ESP32. O Node-RED fica em `http://localhost:1880`; importe `nodered/flow-dashboard.json` pelo menu de importação.
 
-O logger grava tudo que chega em `worker/#`, `lora/#` e `esp32/#` no arquivo `logger/data/lora.db`.
+O logger grava tudo que chega em `end_device/#`, `lora/#` e `esp32/#` no arquivo `logger/data/lora.db`.
 
 ## Curva RSSI x distância
 
@@ -68,4 +68,4 @@ pip install -r requirements.txt
 python curve.py --db ../logger/data/lora.db --gpx atividade.gpx
 ```
 
-Sem `--master`, o master é o primeiro ponto do GPX.
+Sem `--gateway`, o gateway é o primeiro ponto do GPX.

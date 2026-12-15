@@ -4,7 +4,7 @@ import time
 
 import paho.mqtt.client as mqtt
 
-TOPICS = ["worker/#", "lora/#", "esp32/#"]
+TOPICS = ["end_device/#", "lora/#", "esp32/#"]
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS samples (

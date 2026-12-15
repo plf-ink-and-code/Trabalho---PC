@@ -60,7 +60,7 @@ class Track:
             return None
         return (float(np.interp(ts, self.t, self.lat)), float(np.interp(ts, self.t, self.lon)))
 
-def build_rows(samples, track, master, offset_s=0.0):
+def build_rows(samples, track, gateway, offset_s=0.0):
     rows = []
     snr, rf, sf = (samples.get(k, ([], [])) for k in ("lora/snr", "lora/rssi_fwd", "lora/snr_fwd"))
     for topic, ok in (("lora/rssi", 1), ("lora/falhas", 0)):
@@ -70,7 +70,7 @@ def build_rows(samples, track, master, offset_s=0.0):
             if pos is None:
                 continue
             rows.append({
-                "ts": ts, "d_m": haversine(master[0], master[1], pos[0], pos[1]), "ok": ok,
+                "ts": ts, "d_m": haversine(gateway[0], gateway[1], pos[0], pos[1]), "ok": ok,
                 "rssi": v if ok else None,
                 "snr": _after(snr, ts) if ok else None,
                 "rssi_fwd": _after(rf, ts) if ok else None,
@@ -148,8 +148,8 @@ def run(args):
     track = Track(parse_gpx(args.gpx))
     if len(track.t) == 0:
         raise SystemExit("GPX sem pontos com horario")
-    master = tuple(args.master) if args.master else (float(track.lat[0]), float(track.lon[0]))
-    rows = build_rows(load_samples(args.db), track, master, args.offset_s)
+    gateway = tuple(args.gateway) if args.gateway else (float(track.lat[0]), float(track.lon[0]))
+    rows = build_rows(load_samples(args.db), track, gateway, args.offset_s)
     if not rows:
         raise SystemExit("Nenhuma amostra lora/* dentro do horario do GPX (confira relogios e --offset-s)")
     bins = bin_stats(rows, args.bin_m)
@@ -159,7 +159,7 @@ def run(args):
     write_csv(os.path.join(args.out_dir, "bins.csv"), bins,
               ["d_lo", "d_hi", "n_ok", "n_fail", "per_pct", "rssi_med", "snr_med"])
     plot(os.path.join(args.out_dir, "curve.png"), rows, bins, fit)
-    print(f"master = {master[0]:.6f},{master[1]:.6f} | consultas = {len(rows)} | dmax = {max(r['d_m'] for r in rows):.0f} m")
+    print(f"gateway = {gateway[0]:.6f},{gateway[1]:.6f} | consultas = {len(rows)} | dmax = {max(r['d_m'] for r in rows):.0f} m")
     print("ajuste log-distancia:", fit if fit else "dados insuficientes")
     return rows, bins, fit
 
@@ -167,7 +167,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--db", required=True)
     p.add_argument("--gpx", required=True)
-    p.add_argument("--master", nargs=2, type=float, metavar=("LAT", "LON"), help="posicao do master (padrao: 1o ponto do GPX)")
+    p.add_argument("--gateway", nargs=2, type=float, metavar=("LAT", "LON"), help="posicao do gateway (padrao: 1o ponto do GPX)")
     p.add_argument("--offset-s", type=float, default=0.0, help="soma ao horario das amostras (relogios desalinhados)")
     p.add_argument("--bin-m", type=float, default=10.0)
     p.add_argument("--min-d", type=float, default=5.0, help="ignora no ajuste distancias menores (erro do GPS)")

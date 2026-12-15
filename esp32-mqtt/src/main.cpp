@@ -7,15 +7,15 @@
 
 static const uint8_t LED_PIN = 2;
 
-static const int WORKER_RX = 27;
-static const int WORKER_TX = 26;
-static const unsigned long WORKER_BAUD = 9600;
-static const unsigned long WORKER_TIMEOUT_MS = 10000;
+static const int END_DEVICE_RX = 27;
+static const int END_DEVICE_TX = 26;
+static const unsigned long END_DEVICE_BAUD = 9600;
+static const unsigned long END_DEVICE_TIMEOUT_MS = 10000;
 
 static const int CMD_RX = 34;
 static const int CMD_TX = 25;
 static const unsigned long CMD_BAUD = 9600;
-static const uint16_t WORKER_ID = 1;
+static const uint16_t END_DEVICE_ID = 1;
 static const unsigned long RSSI_PERIOD_MS = 5000;
 static const unsigned long RSSI_AFTER_RX_MS = 100;
 static const unsigned long RSSI_TIMEOUT_MS = 2000;
@@ -29,18 +29,18 @@ static const char *TOPIC_RSSI_FAIL = "lora/falhas";
 static const char *TOPIC_STATUS = "esp32/status";
 static const char *TOPIC_UPTIME = "esp32/uptime";
 static const char *TOPIC_LED = "esp32/led";
-static const char *TOPIC_W_DIST = "worker/distancia_cm";
-static const char *TOPIC_W_TEMP = "worker/temperatura";
-static const char *TOPIC_W_HUM = "worker/umidade";
-static const char *TOPIC_W_STATUS = "worker/status";
+static const char *TOPIC_ED_DIST = "end_device/distancia_cm";
+static const char *TOPIC_ED_TEMP = "end_device/temperatura";
+static const char *TOPIC_ED_HUM = "end_device/umidade";
+static const char *TOPIC_ED_STATUS = "end_device/status";
 
 WiFiClient wifiClient;
 PubSubClient mqtt(wifiClient);
 
 unsigned long lastPublish = 0;
 unsigned long lastReconnect = 0;
-unsigned long lastWorkerMsg = 0;
-bool workerOnline = false;
+unsigned long lastEndDeviceMsg = 0;
+bool endDeviceOnline = false;
 String rxLine;
 
 enum RssiState { RSSI_IDLE, RSSI_SCHEDULED, RSSI_WAITING };
@@ -80,7 +80,7 @@ bool connectMqtt() {
     mqtt.publish(TOPIC_STATUS, "online", true);
     mqtt.subscribe(TOPIC_LED);
 
-    mqtt.publish(TOPIC_W_STATUS, workerOnline ? "online" : "offline", true);
+    mqtt.publish(TOPIC_ED_STATUS, endDeviceOnline ? "online" : "offline", true);
     return true;
   }
   Serial.printf("falhou (rc=%d)\n", mqtt.state());
@@ -94,23 +94,23 @@ void publishNumber(const char *topic, JsonVariantConst v, int decimals) {
   mqtt.publish(topic, buf);
 }
 
-void setWorkerStatus(bool online) {
-  if (online == workerOnline) return;
-  workerOnline = online;
-  Serial.printf("[worker] %s\n", online ? "online" : "offline");
-  if (mqtt.connected()) mqtt.publish(TOPIC_W_STATUS, online ? "online" : "offline", true);
+void setEndDeviceStatus(bool online) {
+  if (online == endDeviceOnline) return;
+  endDeviceOnline = online;
+  Serial.printf("[end-device] %s\n", online ? "online" : "offline");
+  if (mqtt.connected()) mqtt.publish(TOPIC_ED_STATUS, online ? "online" : "offline", true);
 }
 
-void handleWorkerLine(const String &line) {
+void handleEndDeviceLine(const String &line) {
   JsonDocument doc;
   DeserializationError err = deserializeJson(doc, line);
   if (err) {
-    Serial.printf("[worker] JSON invalido (%s): %s\n", err.c_str(), line.c_str());
+    Serial.printf("[end-device] JSON invalido (%s): %s\n", err.c_str(), line.c_str());
     return;
   }
-  Serial.printf("[worker] <- %s\n", line.c_str());
-  lastWorkerMsg = millis();
-  setWorkerStatus(true);
+  Serial.printf("[end-device] <- %s\n", line.c_str());
+  lastEndDeviceMsg = millis();
+  setEndDeviceStatus(true);
 
   if (rssiState == RSSI_IDLE && millis() - lastRssiQuery >= RSSI_PERIOD_MS) {
     rssiState = RSSI_SCHEDULED;
@@ -118,9 +118,9 @@ void handleWorkerLine(const String &line) {
   }
 
   if (!mqtt.connected()) return;
-  publishNumber(TOPIC_W_DIST, doc["d"], 1);
-  publishNumber(TOPIC_W_TEMP, doc["t"], 0);
-  publishNumber(TOPIC_W_HUM, doc["h"], 0);
+  publishNumber(TOPIC_ED_DIST, doc["d"], 1);
+  publishNumber(TOPIC_ED_TEMP, doc["t"], 0);
+  publishNumber(TOPIC_ED_HUM, doc["h"], 0);
 }
 
 void publishInt(const char *topic, long v) {
@@ -132,7 +132,7 @@ void publishInt(const char *topic, long v) {
 void pollRssi() {
   if (rssiState == RSSI_SCHEDULED && (long)(millis() - rssiAt) >= 0) {
     uint8_t req[16];
-    size_t n = lm::buildRssiReq(req, WORKER_ID);
+    size_t n = lm::buildRssiReq(req, END_DEVICE_ID);
     while (Serial1.available()) Serial1.read();
     rssiScan.reset();
     Serial1.write(req, n);
@@ -148,7 +148,7 @@ void pollRssi() {
 
   lm::Rssi r;
   while (Serial1.available()) {
-    if (!rssiScan.push((uint8_t)Serial1.read(), WORKER_ID, r)) continue;
+    if (!rssiScan.push((uint8_t)Serial1.read(), END_DEVICE_ID, r)) continue;
     rssiState = RSSI_IDLE;
     Serial.printf("[lora] RSSI ret=%d dBm fwd=%d dBm | SNR ret=%d dB fwd=%d dB | gw=%u\n",
                   r.rssiRet, r.rssiFwd, r.snrRet, r.snrFwd, r.gw);
@@ -169,7 +169,7 @@ void pollRssi() {
   }
 }
 
-void readWorker() {
+void readEndDevice() {
   while (Serial2.available()) {
     char c = (char)Serial2.read();
 
@@ -179,7 +179,7 @@ void readWorker() {
       continue;
     } else if (c == '\n') {
       rxLine.trim();
-      if (rxLine.length() > 0) handleWorkerLine(rxLine);
+      if (rxLine.length() > 0) handleEndDeviceLine(rxLine);
       rxLine = "";
     } else if (rxLine.length() < 128) {
       rxLine += c;
@@ -187,12 +187,12 @@ void readWorker() {
       rxLine = "";
     }
   }
-  if (workerOnline && millis() - lastWorkerMsg > WORKER_TIMEOUT_MS) setWorkerStatus(false);
+  if (endDeviceOnline && millis() - lastEndDeviceMsg > END_DEVICE_TIMEOUT_MS) setEndDeviceStatus(false);
 }
 
 void setup() {
   Serial.begin(115200);
-  Serial2.begin(WORKER_BAUD, SERIAL_8N1, WORKER_RX, WORKER_TX);
+  Serial2.begin(END_DEVICE_BAUD, SERIAL_8N1, END_DEVICE_RX, END_DEVICE_TX);
   Serial1.begin(CMD_BAUD, SERIAL_8N1, CMD_RX, CMD_TX);
   pinMode(LED_PIN, OUTPUT);
   connectWifi();
@@ -203,7 +203,7 @@ void setup() {
 void loop() {
   if (WiFi.status() != WL_CONNECTED) connectWifi();
 
-  readWorker();
+  readEndDevice();
   pollRssi();
 
   if (!mqtt.connected()) {
